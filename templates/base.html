@@ -1,0 +1,47 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Biblioteca{% endblock %} · Sistema de Biblioteca</title>
+  <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="{% url 'core:inicio' %}">📚 Biblioteca</a>
+    {% if user.is_authenticated %}
+    <nav class="menu">
+      {% block menu %}
+      {% if user.es_administrador %}
+        <a href="{% url 'usuarios:lista' %}">Usuarios</a>
+      {% endif %}
+      {% endblock %}
+    </nav>
+    <div class="sesion">
+      <span class="sesion__nombre">{{ user.nombre_completo }}
+        <small class="etiqueta {% if user.es_administrador %}etiqueta--admin{% endif %}">{% if user.es_administrador %}Administrador{% else %}Usuario{% endif %}</small>
+      </span>
+      <a href="{% url 'usuarios:cambiar_contrasena' %}">Contraseña</a>
+      <form method="post" action="{% url 'usuarios:logout' %}" class="en-linea">
+        {% csrf_token %}
+        <button type="submit" class="boton boton--enlace">Cerrar sesión</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="contenido">
+    {% if messages %}
+      <div class="mensajes">
+        {% for mensaje in messages %}
+          <div class="alerta alerta--{{ mensaje.tags }}" role="alert">{{ mensaje }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">Sistema de Gestión de Biblioteca · Fase 4</footer>
+  <script src="{% static 'js/validaciones.js' %}"></script>
+</body>
+</html>
