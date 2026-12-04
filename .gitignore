@@ -1,0 +1,20 @@
+# Entorno virtual
+venv/
+
+# Datos sensibles (NUNCA se suben al repositorio)
+.env
+
+# Archivos generados
+media/
+staticfiles/
+__pycache__/
+*.py[cod]
+
+# Bases de datos locales de prueba (SQLite)
+*.sqlite3
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
