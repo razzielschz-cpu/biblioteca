@@ -4,16 +4,40 @@ Configuración principal del Sistema de Gestión de Biblioteca.
 Los datos sensibles (clave secreta y conexión a la base de datos) NO se
 escriben aquí: se leen del archivo .env con python-decouple.
 Revisa .env.example para saber qué variables existen.
+
+Hay dos modos de funcionamiento:
+
+- Modo MariaDB (normal): el .env tiene DB_NAME. Se usa MariaDB y la
+  SECRET_KEY del .env es obligatoria.
+- Modo revisión (arranque fácil): no hay .env o no tiene DB_NAME. Se usa
+  SQLite (archivo db.sqlite3, ignorado por git), una clave de desarrollo y
+  DEBUG=True, y se muestra un aviso en la terminal. Sirve para que alguien
+  clone el repositorio y lo pruebe sin instalar MariaDB.
 """
+import os
+import sys
 from pathlib import Path
 
 from decouple import Csv, config
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# --- ¿MariaDB o SQLite? ------------------------------------------------------------
+DB_NAME = config('DB_NAME', default='').strip()
+USAR_SQLITE = not DB_NAME
+
+# Clave SOLO para el modo revisión. No es secreta a propósito: nunca se usa
+# con MariaDB, porque en ese modo la SECRET_KEY del .env es obligatoria.
+CLAVE_DESARROLLO = 'clave-de-desarrollo-solo-para-revisar-el-proyecto-no-usar-en-produccion'
+
 # --- Seguridad --------------------------------------------------------------
-SECRET_KEY = config('SECRET_KEY')
-DEBUG = config('DEBUG', default=False, cast=bool)
+if USAR_SQLITE:
+    SECRET_KEY = config('SECRET_KEY', default=CLAVE_DESARROLLO)
+    DEBUG = config('DEBUG', default=True, cast=bool)
+else:
+    SECRET_KEY = config('SECRET_KEY')
+    DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv())
 
 # --- Aplicaciones -------------------------------------------------------------
@@ -66,21 +90,52 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# --- Base de datos (MariaDB) ----------------------------------------------------
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',  # sirve para MySQL y MariaDB
-        'NAME': config('DB_NAME'),
-        'USER': config('DB_USER'),
-        'PASSWORD': config('DB_PASSWORD'),
-        'HOST': config('DB_HOST', default='127.0.0.1'),
-        'PORT': config('DB_PORT', default='3306'),
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-        },
+# --- Base de datos ----------------------------------------------------------------------
+if USAR_SQLITE:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+    # Aviso en la terminal. Con "runserver" Django carga esta configuración en dos
+    # procesos; RUN_MAIN evita que el aviso salga repetido. settings_test.py
+    # define BIBLIOTECA_SIN_AVISO para que no ensucie la salida de las pruebas.
+    if os.environ.get('RUN_MAIN') != 'true' and not os.environ.get('BIBLIOTECA_SIN_AVISO'):
+        print(
+            '\n' + '=' * 72 + '\n'
+            ' AVISO: no se encontró DB_NAME (falta el archivo .env o esa variable).\n'
+            ' Se usa SQLite (db.sqlite3) con una clave de desarrollo y '
+            f'DEBUG={DEBUG}.\n'
+            ' Este modo es solo para revisar el proyecto. Para usar MariaDB crea\n'
+            ' el archivo .env a partir de .env.example (docs/manual_instalacion.md).\n'
+            + '=' * 72 + '\n',
+            file=sys.stderr,
+        )
+else:
+    # El driver de MariaDB es opcional (requirements-mariadb.txt) para que el
+    # proyecto se pueda instalar en una PC sin MariaDB. Si falta, lo explicamos.
+    try:
+        import MySQLdb  # noqa: F401  (paquete mysqlclient)
+    except ImportError as error:
+        raise ImproperlyConfigured(
+            'El archivo .env tiene DB_NAME (modo MariaDB), pero no está instalado '
+            'el driver mysqlclient. Instálalo con:  pip install -r requirements-mariadb.txt'
+        ) from error
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',  # sirve para MySQL y MariaDB
+            'NAME': DB_NAME,
+            'USER': config('DB_USER'),
+            'PASSWORD': config('DB_PASSWORD'),
+            'HOST': config('DB_HOST', default='127.0.0.1'),
+            'PORT': config('DB_PORT', default='3306'),
+            'OPTIONS': {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
+        }
+    }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

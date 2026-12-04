@@ -9,7 +9,7 @@ Guía para entender cómo está organizado el código y cómo modificarlo.
 | Lenguaje | Python 3.15 |
 | Framework web | Django 6.1 |
 | API REST | Django REST Framework 3.18 (autenticación por token y sesión) |
-| Base de datos | MariaDB (driver `mysqlclient`); SQLite solo en pruebas |
+| Base de datos | MariaDB (driver `mysqlclient`, opcional en `requirements-mariadb.txt`); SQLite en modo revisión y en pruebas |
 | Interfaz | Plantillas de Django + HTML, CSS y JavaScript sin librerías |
 | Reportes | reportlab (PDF) y openpyxl (Excel) |
 | Configuración | python-decouple (lee el archivo `.env`) |
@@ -20,7 +20,7 @@ Guía para entender cómo está organizado el código y cómo modificarlo.
 ```
 BIBLIOTECA/
 ├── config/                 Configuración del proyecto
-│   ├── settings.py         Configuración principal (lee .env)
+│   ├── settings.py         Configuración principal (lee .env; MariaDB o SQLite)
 │   ├── settings_test.py    Configuración para pruebas (SQLite)
 │   └── urls.py             Rutas principales y páginas de error
 ├── core/                   Lo compartido por todos los módulos
@@ -41,10 +41,22 @@ BIBLIOTECA/
 │   ├── css/estilos.css
 │   └── js/validaciones.js  Validaciones del navegador (ISBN, contraseña)
 ├── docs/                   Documentación
-├── requirements.txt
+├── requirements.txt        Dependencias básicas (alcanzan para SQLite)
+├── requirements-mariadb.txt  Básicas + mysqlclient (para MariaDB)
 ├── .env.example            Plantilla del .env (sin secretos reales)
 └── manage.py
 ```
+
+### Modos de configuración (`config/settings.py`)
+
+| Condición | Base de datos | `SECRET_KEY` | `DEBUG` por defecto |
+|---|---|---|---|
+| El `.env` tiene `DB_NAME` | MariaDB | Obligatoria en `.env` | `False` |
+| No hay `.env` o no tiene `DB_NAME` | SQLite (`db.sqlite3`) | Clave de desarrollo (o la del `.env` si existe) | `True` |
+
+En modo SQLite se imprime un aviso en la terminal. `settings_test.py` fuerza el modo
+SQLite (aunque el `.env` tenga MariaDB) y apaga el aviso. Las pruebas de
+`ModoConfiguracionTests` (`core/tests.py`) comprueban los dos modos.
 
 ## 3. Arquitectura por capas
 
@@ -186,7 +198,7 @@ python manage.py test --settings=config.settings_test -v 2
 | `prestamos/tests.py` | Reglas de préstamo, transacción (rollback), cálculo de retraso y multa, devoluciones, vistas |
 | `reportes/tests.py` | Consultas, PDF y Excel válidos, descargas, permisos y **flujo completo** |
 | `api/tests.py` | Token, 401/403, CRUD de libros, préstamos y devoluciones por API |
-| `core/tests.py` | Páginas 403/404/500, CSRF y comando `cargar_ejemplo` |
+| `core/tests.py` | Páginas 403/404/500, CSRF, comando `cargar_ejemplo` y elección MariaDB/SQLite |
 
 > **¿Y con MariaDB?** `python manage.py test` (sin `--settings`) usa MariaDB y crea la base
 > `test_biblioteca`; para eso el usuario necesita permiso:
