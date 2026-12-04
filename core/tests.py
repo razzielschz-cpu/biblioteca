@@ -26,6 +26,27 @@ class PaginasDeErrorTests(TestCase):
         self.assertIn('Acceso denegado', respuesta.content.decode())
 
 
+class CargarEjemploTests(TestCase):
+    def test_carga_datos_y_no_duplica(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from libros.models import Libro
+        from prestamos.models import Prestamo
+        from usuarios.models import Usuario
+
+        call_command('cargar_ejemplo', stdout=StringIO())
+        call_command('cargar_ejemplo', stdout=StringIO())  # segunda vez: no duplica
+        self.assertEqual(Usuario.objects.count(), 5)
+        self.assertEqual(Libro.objects.count(), 13)
+        self.assertEqual(Prestamo.objects.count(), 13)
+        self.assertEqual(Prestamo.objects.vencidos().count(), 1)
+        self.assertEqual(Prestamo.objects.filter(dias_retraso__gt=0).count(), 3)
+        self.assertTrue(Usuario.objects.get(username='admin').es_administrador)
+        self.assertTrue(Usuario.objects.get(username='ana').check_password('LectorDemo2026'))
+
+
 class CSRFTests(TestCase):
     def test_formulario_sin_token_csrf_es_rechazado(self):
         crear_usuario('lector')

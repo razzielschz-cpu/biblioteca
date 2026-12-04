@@ -24,12 +24,16 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # API REST
+    'rest_framework',
+    'rest_framework.authtoken',
     # Aplicaciones del proyecto
     'core',
     'usuarios',
     'libros',
     'prestamos',
     'reportes',
+    'api',
 ]
 
 MIDDLEWARE = [
@@ -125,6 +129,19 @@ MEDIA_ROOT = BASE_DIR / 'media'
 from django.contrib.messages import constants as mensajes  # noqa: E402
 
 MESSAGE_TAGS = {mensajes.ERROR: 'error'}
+
+# --- API REST (Django REST Framework) ----------------------------------------------------
+REST_FRAMEWORK = {
+    # Token primero: así una petición sin credenciales recibe 401 (no autenticado).
+    # La sesión permite usar la API navegable estando logueado en la web (con CSRF).
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20,
+}
 
 # --- Cabeceras de seguridad ------------------------------------------------------------
 SESSION_COOKIE_HTTPONLY = True

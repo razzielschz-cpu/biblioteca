@@ -144,3 +144,43 @@ Registro de avances y dificultades de cada etapa de la implementación.
   sobre campos `DateField`.
 - **Textos largos en tablas PDF:** cada celda es un `Paragraph` para que el texto
   haga salto de línea en lugar de salirse de la página.
+
+---
+
+## Etapa 5 — API REST, datos de ejemplo y documentación
+**Fecha:** 2026-12-04 · **Rama:** `feature/api-documentacion`
+
+### Avances
+- App `api` con Django REST Framework:
+  - `/api/libros/` (CRUD; lectura para todos, escritura solo administrador).
+  - `/api/prestamos/` y `/api/devoluciones/` (consulta según el rol; registro solo
+    administrador).
+  - `/api/token/` para obtener un token de autenticación.
+  - Las vistas de la API llaman a los mismos `services` que la web, así que las
+    reglas (ISBN, ejemplares, vencidos, multas) son idénticas en ambos lados.
+- Comando `python manage.py cargar_ejemplo`: 5 usuarios, 13 libros (con ISBN reales
+  y válidos) y 13 préstamos con casos variados (activo, vencido, devuelto a tiempo y
+  con multa). Se puede correr varias veces sin duplicar datos.
+- Documentación: `README.md`, `manual_instalacion.md`, `manual_desarrollador.md`,
+  `api.md` y esta bitácora.
+- Se verificó el sistema con un servidor real (base SQLite temporal y `DEBUG=False`):
+  todos los ejemplos de `api.md` dan las respuestas documentadas, la página 404 propia
+  se muestra con estilos, y el PDF y las gráficas se revisaron visualmente.
+- 21 pruebas nuevas (126 en total), todas pasan.
+
+### Dificultades y soluciones
+- **401 contra 403:** si la autenticación por sesión va primero, DRF responde 403 a
+  una petición sin credenciales (la sesión no define cabecera `WWW-Authenticate`). Se
+  puso `TokenAuthentication` primero para que responda 401 (no autenticado) y 403
+  quede solo para "autenticado pero sin permiso"; hay una prueba que lo verifica.
+- **ISBN con guiones en la API:** igual que en el formulario, el serializador acepta
+  hasta 17 caracteres, normaliza y luego valida y revisa que no esté repetido.
+- **Errores de negocio en la API:** las excepciones de los servicios (`PrestamoError`,
+  `LibroError`) se convierten en respuestas 400/409 con el motivo en `detail`.
+- **Datos de ejemplo coherentes:** los préstamos se crean en orden cronológico con
+  el mismo servicio que usa la web, para que respeten las reglas (por ejemplo, el
+  usuario con un préstamo vencido no recibe préstamos posteriores).
+- **Verificación con MariaDB pendiente del lado del usuario:** por seguridad no se
+  leyó ni se creó el archivo `.env`, así que la conexión real a MariaDB
+  (`migrate` y `cargar_ejemplo`) la debe ejecutar el usuario siguiendo el manual de
+  instalación.
