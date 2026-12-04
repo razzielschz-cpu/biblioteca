@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block titulo %}Acceso denegado{% endblock %}
+{% block contenido %}
+<section class="error-pagina">
+  <h1>403</h1>
+  <h2>Acceso denegado</h2>
+  <p>No tienes permiso para ver esta página. Esta sección es solo para administradores.</p>
+  <a class="boton" href="{% url 'core:inicio' %}">Volver al inicio</a>
+</section>
+{% endblock %}

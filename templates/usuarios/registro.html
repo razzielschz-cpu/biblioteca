@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block contenido %}
+<section class="caja caja--angosta">
+  <h1>Crear cuenta</h1>
+  <p class="subtitulo">Los campos con <span class="obligatorio">*</span> son obligatorios.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'parciales/formulario.html' with form=form %}
+    <button type="submit" class="boton boton--ancho">Registrarme</button>
+  </form>
+  <p class="centro">¿Ya tienes cuenta? <a href="{% url 'usuarios:login' %}">Inicia sesión</a></p>
+</section>
+{% endblock %}

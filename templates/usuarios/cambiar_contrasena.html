@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<section class="caja caja--angosta">
+  <h1>Cambiar contraseña</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'parciales/formulario.html' with form=form %}
+    <button type="submit" class="boton boton--ancho">Guardar</button>
+  </form>
+</section>
+{% endblock %}

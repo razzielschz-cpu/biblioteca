@@ -1,0 +1,24 @@
+{% load static %}<!DOCTYPE html>
+{% comment %}
+  No hereda de base.html a propósito: si el error viene de la base de datos o
+  de la sesión, la plantilla base podría volver a fallar.
+{% endcomment %}
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Error del servidor · Sistema de Biblioteca</title>
+  <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+  <header class="barra"><a class="marca" href="/">📚 Biblioteca</a></header>
+  <main class="contenido">
+    <section class="error-pagina">
+      <h1>500</h1>
+      <h2>Error interno del servidor</h2>
+      <p>Ocurrió un problema inesperado. Intenta de nuevo en unos minutos; si continúa, avisa al administrador.</p>
+      <a class="boton" href="/">Volver al inicio</a>
+    </section>
+  </main>
+</body>
+</html>

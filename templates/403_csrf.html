@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block titulo %}Solicitud rechazada{% endblock %}
+{% block contenido %}
+<section class="error-pagina">
+  <h1>403</h1>
+  <h2>Solicitud rechazada por seguridad (CSRF)</h2>
+  <p>El formulario expiró o no se envió desde este sitio. Recarga la página e inténtalo de nuevo.</p>
+  <a class="boton" href="{% url 'core:inicio' %}">Volver al inicio</a>
+</section>
+{% endblock %}

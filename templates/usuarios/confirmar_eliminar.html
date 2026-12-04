@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}Eliminar usuario{% endblock %}
+{% block contenido %}
+<section class="caja caja--angosta">
+  <h1>Eliminar usuario</h1>
+  <p>¿Seguro que deseas eliminar a <strong>{{ usuario_objetivo.nombre_completo }}</strong> ({{ usuario_objetivo.username }})?</p>
+  <p class="ayuda">Si el usuario tiene préstamos en su historial no se podrá eliminar; en ese caso, desactívalo.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="acciones">
+      <button type="submit" class="boton boton--peligro">Sí, eliminar</button>
+      <a class="boton boton--secundario" href="{% url 'usuarios:lista' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

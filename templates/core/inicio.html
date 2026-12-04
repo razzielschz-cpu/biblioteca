@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Hola, {{ user.first_name|default:user.username }}</h1>
+<p class="subtitulo">Bienvenido(a) al Sistema de Gestión de Biblioteca.</p>
+
+<div class="tarjetas">
+  {% if user.es_administrador %}
+    <a class="tarjeta" href="{% url 'usuarios:lista' %}">
+      <h3>Usuarios</h3><p>Registrar, editar y desactivar usuarios.</p>
+    </a>
+  {% endif %}
+  {% block tarjetas %}{% endblock %}
+</div>
+{% endblock %}

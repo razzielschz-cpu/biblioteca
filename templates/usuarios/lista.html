@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Usuarios</h1>
+  <a class="boton" href="{% url 'usuarios:crear' %}">+ Nuevo usuario</a>
+</div>
+
+<form method="get" class="filtros">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Buscar por nombre, usuario o correo" aria-label="Buscar">
+  <select name="rol" aria-label="Rol">
+    <option value="">Todos los roles</option>
+    {% for valor, nombre in roles %}
+      <option value="{{ valor }}" {% if request.GET.rol == valor %}selected{% endif %}>{{ nombre }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="boton boton--secundario">Buscar</button>
+</form>
+
+<table class="tabla">
+  <thead>
+    <tr><th>Usuario</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
+  </thead>
+  <tbody>
+  {% for u in usuarios %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.get_full_name }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.get_rol_display }}</td>
+      <td><span class="estado {% if u.is_active %}estado--ok{% else %}estado--inactivo{% endif %}">{% if u.is_active %}Activo{% else %}Inactivo{% endif %}</span></td>
+      <td class="acciones-tabla">
+        <a href="{% url 'usuarios:editar' u.pk %}">Editar</a>
+        {% if u.pk != user.pk %}
+        <form method="post" action="{% url 'usuarios:cambiar_estado' u.pk %}" class="en-linea">
+          {% csrf_token %}
+          <button type="submit" class="boton--enlace">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button>
+        </form>
+        <a class="peligro" href="{% url 'usuarios:eliminar' u.pk %}">Eliminar</a>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="vacio">No se encontraron usuarios.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include 'parciales/paginacion.html' %}
+{% endblock %}
