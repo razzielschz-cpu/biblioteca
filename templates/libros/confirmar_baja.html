@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}Dar de baja{% endblock %}
+{% block contenido %}
+<section class="caja caja--angosta">
+  <h1>Dar de baja un libro</h1>
+  <p>¿Seguro que deseas dar de baja <strong>{{ libro.titulo }}</strong> ({{ libro.isbn }})?</p>
+  <p class="ayuda">Si el libro ya se prestó alguna vez, se marcará como "Dado de baja" para conservar su historial. Si nunca se prestó, se eliminará.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="acciones">
+      <button type="submit" class="boton boton--peligro">Sí, dar de baja</button>
+      <a class="boton boton--secundario" href="{% url 'libros:detalle' libro.pk %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

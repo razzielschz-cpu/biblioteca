@@ -5,11 +5,16 @@
 <p class="subtitulo">Bienvenido(a) al Sistema de Gestión de Biblioteca.</p>
 
 <div class="tarjetas">
+  <a class="tarjeta" href="{% url 'libros:lista' %}">
+    <h3>Catálogo</h3><p>Buscar libros por título, autor o ISBN.</p>
+  </a>
   {% if user.es_administrador %}
+    <a class="tarjeta" href="{% url 'libros:inventario' %}">
+      <h3>Inventario</h3><p>Ejemplares totales, disponibles y prestados.</p>
+    </a>
     <a class="tarjeta" href="{% url 'usuarios:lista' %}">
       <h3>Usuarios</h3><p>Registrar, editar y desactivar usuarios.</p>
     </a>
   {% endif %}
-  {% block tarjetas %}{% endblock %}
 </div>
 {% endblock %}

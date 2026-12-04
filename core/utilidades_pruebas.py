@@ -18,3 +18,12 @@ def crear_usuario(username='lector', rol=Usuario.Rol.USUARIO, **extra):
 
 def crear_admin(username='admin', **extra):
     return crear_usuario(username, rol=Usuario.Rol.ADMINISTRADOR, **extra)
+
+
+def crear_libro(isbn='9780306406157', ejemplares=2, **extra):
+    from libros.models import Libro  # import local: libros se agregó en la etapa 2
+    datos = {'titulo': 'Libro de prueba', 'autor': 'Autora Prueba'}
+    datos.update(extra)
+    return Libro.objects.create(
+        isbn=isbn, ejemplares_totales=ejemplares, ejemplares_disponibles=ejemplares, **datos
+    )

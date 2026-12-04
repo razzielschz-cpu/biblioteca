@@ -6,6 +6,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     path('', include('usuarios.urls')),
+    path('libros/', include('libros.urls')),
 ]
 
 # Páginas de error personalizadas (se usan cuando DEBUG=False).

@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     # Aplicaciones del proyecto
     'core',
     'usuarios',
+    'libros',
 ]
 
 MIDDLEWARE = [
@@ -109,6 +110,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Permite que whitenoise sirva los estáticos aunque DEBUG=False (útil para
 # ver las páginas de error 404/500 con estilos en tu computadora).
 WHITENOISE_USE_FINDERS = True
+# En desarrollo la carpeta staticfiles/ no existe hasta correr "collectstatic";
+# ocultamos ese aviso porque los archivos se sirven desde static/.
+import warnings  # noqa: E402
+
+warnings.filterwarnings('ignore', message='No directory at', module='whitenoise.base')
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'

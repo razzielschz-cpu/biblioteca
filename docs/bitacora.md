@@ -38,3 +38,36 @@ Registro de avances y dificultades de cada etapa de la implementación.
   se lee del `.env` para que nunca llegue al repositorio.
 - Django exige que el cierre de sesión sea con `POST` (por seguridad CSRF), así que
   el botón "Cerrar sesión" es un pequeño formulario con `{% csrf_token %}`.
+
+---
+
+## Etapa 2 — Módulo de Libros
+**Fecha:** 2026-12-04 · **Rama:** `feature/libros`
+
+### Avances
+- Modelo `Libro` con título, autor, ISBN (único), editorial, año, ejemplares
+  totales y disponibles, y bandera `activo` (baja lógica).
+- Índices en `titulo`, `autor` y `activo`; el ISBN tiene índice único.
+- Restricción `CHECK` en la base de datos: disponibles ≤ totales.
+- Validación de ISBN-10 e ISBN-13 con dígito verificador (`libros/validators.py`)
+  y la misma lógica en JavaScript para avisar antes de enviar el formulario.
+- Alta, modificación y baja (solo administrador). La baja elimina el libro si nunca
+  se prestó; si tiene historial, lo marca como "Dado de baja".
+- Al cambiar el total de ejemplares, los disponibles se ajustan solos; no se permite
+  bajar el total por debajo de los ejemplares prestados.
+- Búsqueda por título, autor o ISBN, y página de inventario con totales.
+- 30 pruebas nuevas (64 en total), todas pasan.
+
+### Dificultades y soluciones
+- **ISBN con guiones:** el campo en la base guarda 13 caracteres, pero el usuario
+  puede escribir "978-0-306-40615-7" (17). Django valida la longitud antes de
+  limpiar, así que el formulario acepta hasta 17 caracteres, quita guiones y
+  después valida el dígito verificador.
+- **Editar el total de ejemplares:** la validación del modelo (disponibles ≤ totales)
+  fallaba al reducir el total aunque fuera válido. Se resolvió calculando los nuevos
+  disponibles antes de validar (`calcular_disponibles`) y se repite el cálculo
+  dentro de una transacción con `select_for_update` para evitar choques con un
+  préstamo simultáneo.
+- **Búsqueda e índices:** una búsqueda "contiene" (`LIKE '%texto%'`) no aprovecha
+  índices; por eso la búsqueda por ISBN es "empieza con", que sí usa el índice.
+- Django 6 cambió el parámetro de `CheckConstraint` de `check=` a `condition=`.
