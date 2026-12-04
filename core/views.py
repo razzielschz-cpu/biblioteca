@@ -3,9 +3,24 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
 from django.views.generic import TemplateView
 
+from prestamos.models import Prestamo
+
+from .permisos import es_administrador
+
 
 class InicioView(LoginRequiredMixin, TemplateView):
     template_name = 'core/inicio.html'
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        if es_administrador(self.request.user):
+            contexto['prestamos_activos'] = Prestamo.objects.activos().count()
+            contexto['prestamos_vencidos'] = Prestamo.objects.vencidos().count()
+        else:
+            contexto['mis_prestamos'] = (
+                Prestamo.objects.activos().filter(usuario=self.request.user).select_related('libro')
+            )
+        return contexto
 
 
 # --- Páginas de error ----------------------------------------------------------------

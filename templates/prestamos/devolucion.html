@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block titulo %}Registrar devolución{% endblock %}
+{% block contenido %}
+<section class="caja caja--angosta">
+  <h1>Registrar devolución</h1>
+  <dl class="detalle">
+    <dt>Libro</dt><dd>{{ prestamo.libro.titulo }}</dd>
+    <dt>Usuario</dt><dd>{{ prestamo.usuario.nombre_completo }}</dd>
+    <dt>Fecha de préstamo</dt><dd>{{ prestamo.fecha_prestamo|date:'d/m/Y' }}</dd>
+    <dt>Fecha límite</dt><dd>{{ prestamo.fecha_limite|date:'d/m/Y' }}</dd>
+  </dl>
+
+  {% if prestamo.estado == 'devuelto' %}
+    <div class="alerta alerta--info">Este préstamo ya fue devuelto el {{ prestamo.fecha_devolucion|date:'d/m/Y' }}.</div>
+    <a class="boton boton--secundario" href="{% url 'prestamos:lista' %}">Volver</a>
+  {% else %}
+    {% if calculo.dias_retraso %}
+      <div class="alerta alerta--warning">
+        Si se devuelve hoy: <strong>{{ calculo.dias_retraso }} día(s) de retraso</strong>,
+        multa de <strong>${{ calculo.multa }}</strong> (${{ calculo.multa_por_dia }} por día).
+      </div>
+    {% else %}
+      <div class="alerta alerta--success">Si se devuelve hoy, está a tiempo: sin multa.</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {% include 'parciales/formulario.html' with form=form %}
+      <div class="acciones">
+        <button type="submit" class="boton">Confirmar devolución</button>
+        <a class="boton boton--secundario" href="{% url 'prestamos:lista' %}">Cancelar</a>
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
