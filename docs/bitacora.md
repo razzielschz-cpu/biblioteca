@@ -109,3 +109,38 @@ Registro de avances y dificultades de cada etapa de la implementación.
 - **Eliminar usuarios o libros con historial:** las llaves foráneas usan
   `on_delete=PROTECT`; el servicio de usuarios convierte ese error en un mensaje
   claro ("desactívalo") y el de libros hace una baja lógica.
+
+---
+
+## Etapa 4 — Reportes y estadísticas
+**Fecha:** 2026-12-04 · **Rama:** `feature/reportes`
+
+### Avances
+- `reportes/services.py`: consultas que arman un objeto `Reporte` (título,
+  descripción y secciones con encabezados y filas), sin saber de formatos:
+  - Libros más prestados (opcionalmente por rango de fechas).
+  - Préstamos y devoluciones por rango de fechas (con total de multas).
+  - Préstamos vencidos (con días de atraso).
+  - Historial por usuario.
+- `reportes/generadores.py`: `GeneradorPDF` (reportlab) y `GeneradorExcel`
+  (openpyxl), ambos heredan de `GeneradorReporte`. Agregar un formato nuevo
+  (por ejemplo CSV) solo requiere una clase nueva.
+- Página de reportes con filtros y botones de descarga PDF/Excel.
+- Página de estadísticas: indicadores (títulos, ejemplares, usuarios, préstamos
+  activos y vencidos, multas del mes) y dos gráficas de barras hechas solo con
+  HTML/CSS (top 5 de libros y préstamos por mes), sin librerías externas.
+- Prueba de **flujo completo**: registro → préstamo → devolución → reporte.
+- 15 pruebas nuevas (105 en total), todas pasan.
+
+### Dificultades y soluciones
+- **Caracteres especiales en PDF:** reportlab interpreta `&` y `<` como formato;
+  un título como "Libro & Otro" rompía el PDF. Se escapan los textos con
+  `xml.sax.saxutils.escape` (hay una prueba con ese caso).
+- **Nombres de hojas de Excel:** máximo 31 caracteres y sin `\ / ? * [ ] :`; se
+  limpian automáticamente.
+- **Agrupar por mes en MariaDB:** las funciones de fecha de MariaDB con zona
+  horaria requieren cargar tablas de zonas horarias en el servidor. Para evitarlo,
+  los préstamos por mes se cuentan con 6 consultas sencillas por rango de fechas
+  sobre campos `DateField`.
+- **Textos largos en tablas PDF:** cada celda es un `Paragraph` para que el texto
+  haga salto de línea en lugar de salirse de la página.

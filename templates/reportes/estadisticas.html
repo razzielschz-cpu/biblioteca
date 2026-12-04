@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block titulo %}Estadísticas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Estadísticas</h1>
+  <a class="boton boton--secundario" href="{% url 'reportes:index' %}">Ir a reportes</a>
+</div>
+
+<div class="indicadores">
+  <div class="indicador"><div class="indicador__valor">{{ titulos }}</div><div class="indicador__etiqueta">Títulos en catálogo</div></div>
+  <div class="indicador"><div class="indicador__valor">{{ disponibles }} / {{ ejemplares }}</div><div class="indicador__etiqueta">Ejemplares disponibles</div></div>
+  <div class="indicador"><div class="indicador__valor">{{ usuarios_activos }}</div><div class="indicador__etiqueta">Usuarios activos</div></div>
+  <div class="indicador"><div class="indicador__valor">{{ prestamos_activos }}</div><div class="indicador__etiqueta">Préstamos activos</div></div>
+  <div class="indicador {% if prestamos_vencidos %}indicador--alerta{% endif %}"><div class="indicador__valor">{{ prestamos_vencidos }}</div><div class="indicador__etiqueta">Préstamos vencidos</div></div>
+  <div class="indicador"><div class="indicador__valor">{{ prestamos_mes }}</div><div class="indicador__etiqueta">Préstamos este mes</div></div>
+  <div class="indicador"><div class="indicador__valor">${{ multas_mes|floatformat:2 }}</div><div class="indicador__etiqueta">Multas cobradas este mes</div></div>
+</div>
+
+<div class="graficas">
+  <section class="caja">
+    <h2>Top 5 libros más prestados</h2>
+    {% if top_libros %}
+      <ul class="barras-h">
+        {% for d in top_libros %}
+          <li title="{{ d.etiqueta }}: {{ d.total }} préstamo{{ d.total|pluralize }}">
+            <span class="barras-h__etiqueta">{{ d.etiqueta }}</span>
+            <span class="barras-h__pista"><span class="barras-h__barra" style="width: {{ d.porcentaje }}%"></span></span>
+            <span class="barras-h__valor">{{ d.total }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="subtitulo">Aún no hay préstamos.</p>
+    {% endif %}
+  </section>
+
+  <section class="caja">
+    <h2>Préstamos por mes (últimos 6 meses)</h2>
+    <div class="barras-v" role="img" aria-label="Préstamos por mes: {% for d in por_mes %}{{ d.etiqueta }} {{ d.total }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+      {% for d in por_mes %}
+        <div class="barras-v__columna" title="{{ d.etiqueta }}: {{ d.total }} préstamo{{ d.total|pluralize }}">
+          <span class="barras-v__valor">{{ d.total }}</span>
+          <span class="barras-v__pista"><span class="barras-v__barra" style="height: {{ d.porcentaje }}%"></span></span>
+          <span class="barras-v__etiqueta">{{ d.etiqueta }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

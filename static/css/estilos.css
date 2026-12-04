@@ -178,7 +178,31 @@ a.indicador:hover { border-color: var(--acento); text-decoration: none; }
 .detalle dt { font-weight: 600; color: var(--texto-suave); }
 .detalle dd { margin: 0; }
 
+/* --- Reportes y gráficas (barras de una sola serie hechas con CSS) --- */
+.reportes { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0 1.2rem; }
+.reportes .caja { margin-bottom: 1.2rem; }
+.reportes h2 { margin-top: 0; }
+.graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.2rem; }
+.graficas h2 { margin-top: 0; }
+
+.barras-h { list-style: none; margin: 0; padding: 0; }
+.barras-h li { display: grid; grid-template-columns: minmax(120px, 38%) 1fr 2.5rem; align-items: center; gap: .6rem; padding: .3rem 0; }
+.barras-h li:hover .barras-h__barra { background: var(--primario-oscuro); }
+.barras-h__etiqueta { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barras-h__pista { height: 14px; }
+.barras-h__barra { display: block; height: 100%; min-width: 2px; background: var(--primario); border-radius: 0 4px 4px 0; }
+.barras-h__valor { font-variant-numeric: tabular-nums; color: var(--texto); font-size: .9rem; }
+
+.barras-v { display: flex; align-items: stretch; gap: 2px; height: 220px; border-bottom: 1px solid var(--borde); }
+.barras-v__columna { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.barras-v__columna:hover .barras-v__barra { background: var(--primario-oscuro); }
+.barras-v__pista { flex: 1; width: 55%; max-width: 46px; display: flex; align-items: flex-end; }
+.barras-v__barra { display: block; width: 100%; min-height: 2px; background: var(--primario); border-radius: 4px 4px 0 0; }
+.barras-v__valor { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.barras-v__etiqueta { font-size: .78rem; color: var(--texto-suave); padding-top: .3rem; white-space: nowrap; }
+
 @media (max-width: 700px) {
+  .reportes, .graficas { grid-template-columns: 1fr; }
   .tabla { display: block; overflow-x: auto; }
   .barra { gap: .7rem; }
 }

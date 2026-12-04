@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'usuarios',
     'libros',
     'prestamos',
+    'reportes',
 ]
 
 MIDDLEWARE = [

@@ -17,6 +17,8 @@
       {% if user.es_administrador %}
         <a href="{% url 'libros:inventario' %}">Inventario</a>
         <a href="{% url 'usuarios:lista' %}">Usuarios</a>
+        <a href="{% url 'reportes:index' %}">Reportes</a>
+        <a href="{% url 'reportes:estadisticas' %}">Estadísticas</a>
       {% endif %}
       {% endblock %}
     </nav>

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block titulo %}Reportes{% endblock %}
+
+{% comment %}
+  Cada reporte es un formulario GET con dos botones: uno descarga el PDF y otro
+  el Excel (cambian la dirección con el atributo formaction).
+{% endcomment %}
+
+{% block contenido %}
+<div class="encabezado">
+  <h1>Reportes</h1>
+  <a class="boton boton--secundario" href="{% url 'reportes:estadisticas' %}">Ver estadísticas</a>
+</div>
+<p class="subtitulo">Elige los filtros y descarga el reporte en PDF o Excel.</p>
+
+<div class="reportes">
+  <section class="caja">
+    <h2>Libros más prestados</h2>
+    <p class="ayuda">Deja las fechas vacías para considerar todo el historial.</p>
+    <form method="get" class="filtros">
+      <label>Desde {{ form_mas_prestados.desde }}</label>
+      <label>Hasta {{ form_mas_prestados.hasta }}</label>
+      {% include 'reportes/_botones.html' with tipo='mas-prestados' %}
+    </form>
+  </section>
+
+  <section class="caja">
+    <h2>Préstamos y devoluciones por fechas</h2>
+    <form method="get" class="filtros">
+      <label>Desde {{ form_movimientos.desde }}</label>
+      <label>Hasta {{ form_movimientos.hasta }}</label>
+      {% include 'reportes/_botones.html' with tipo='movimientos' %}
+    </form>
+  </section>
+
+  <section class="caja">
+    <h2>Préstamos vencidos</h2>
+    <p class="ayuda">Préstamos activos cuya fecha límite ya pasó.</p>
+    <form method="get" class="filtros">
+      {% include 'reportes/_botones.html' with tipo='vencidos' %}
+    </form>
+  </section>
+
+  <section class="caja">
+    <h2>Historial por usuario</h2>
+    <form method="get" class="filtros">
+      <label>Usuario {{ form_historial.usuario }}</label>
+      {% include 'reportes/_botones.html' with tipo='historial' %}
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -38,6 +38,12 @@
     <a class="tarjeta" href="{% url 'usuarios:lista' %}">
       <h3>Usuarios</h3><p>Registrar, editar y desactivar usuarios.</p>
     </a>
+    <a class="tarjeta" href="{% url 'reportes:index' %}">
+      <h3>Reportes</h3><p>PDF y Excel: más prestados, movimientos, vencidos e historial.</p>
+    </a>
+    <a class="tarjeta" href="{% url 'reportes:estadisticas' %}">
+      <h3>Estadísticas</h3><p>Indicadores y gráficas de uso de la biblioteca.</p>
+    </a>
   {% endif %}
 </div>
 {% endblock %}

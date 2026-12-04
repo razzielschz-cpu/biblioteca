@@ -8,6 +8,7 @@ urlpatterns = [
     path('', include('usuarios.urls')),
     path('libros/', include('libros.urls')),
     path('prestamos/', include('prestamos.urls')),
+    path('reportes/', include('reportes.urls')),
 ]
 
 # Páginas de error personalizadas (se usan cuando DEBUG=False).
