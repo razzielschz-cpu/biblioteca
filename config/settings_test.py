@@ -8,15 +8,13 @@ Uso:  python manage.py test --settings=config.settings_test
 """
 import os
 
-# Valores falsos solo para pruebas (no son secretos reales).
-# setdefault: si ya existen en el entorno no se reemplazan.
-for variable, valor in {
-    'SECRET_KEY': 'clave-solo-para-pruebas-no-usar-en-produccion',
-    'DB_NAME': 'prueba',
-    'DB_USER': 'prueba',
-    'DB_PASSWORD': 'prueba',
-}.items():
-    os.environ.setdefault(variable, valor)
+# Forzamos el modo SQLite de settings.py aunque el .env tenga datos de MariaDB
+# (las variables de entorno tienen prioridad sobre el .env). Así las pruebas no
+# necesitan el driver mysqlclient ni un servidor MariaDB.
+os.environ['DB_NAME'] = ''
+os.environ['BIBLIOTECA_SIN_AVISO'] = '1'  # no imprimir el aviso del modo revisión
+# Clave falsa solo para pruebas (no es un secreto real).
+os.environ.setdefault('SECRET_KEY', 'clave-solo-para-pruebas-no-usar-en-produccion')
 
 from .settings import *  # noqa: E402,F403
 

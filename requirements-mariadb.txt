@@ -1,0 +1,4 @@
+# Todo lo de requirements.txt + el driver para conectarse a MariaDB.
+# Solo es necesario si el archivo .env tiene DB_NAME (modo MariaDB).
+-r requirements.txt
+mysqlclient==2.3.2
