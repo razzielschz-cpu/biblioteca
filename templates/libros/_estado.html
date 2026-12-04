@@ -1,0 +1,1 @@
+{% if not libro.activo %}<span class="estado estado--inactivo">Dado de baja</span>{% elif libro.ejemplares_disponibles > 0 %}<span class="estado estado--ok">Disponible</span>{% else %}<span class="estado estado--alerta">Prestado</span>{% endif %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block titulo %}Catálogo de libros{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Catálogo de libros</h1>
+  {% if user.es_administrador %}
+    <div class="acciones">
+      <a class="boton boton--secundario" href="{% url 'libros:inventario' %}">Inventario</a>
+      <a class="boton" href="{% url 'libros:crear' %}">+ Nuevo libro</a>
+    </div>
+  {% endif %}
+</div>
+
+<form method="get" class="filtros" role="search">
+  <input type="search" name="q" value="{{ busqueda.q.value|default_if_none:'' }}" placeholder="Título, autor o ISBN" aria-label="Buscar">
+  {{ busqueda.campo }}
+  <button type="submit" class="boton boton--secundario">Buscar</button>
+  {% if request.GET.q %}<a href="{% url 'libros:lista' %}">Limpiar</a>{% endif %}
+</form>
+
+<table class="tabla">
+  <thead>
+    <tr><th>Título</th><th>Autor</th><th>ISBN</th><th class="numero">Disponibles</th><th>Estado</th>{% if user.es_administrador %}<th>Acciones</th>{% endif %}</tr>
+  </thead>
+  <tbody>
+  {% for libro in libros %}
+    <tr>
+      <td><a href="{% url 'libros:detalle' libro.pk %}">{{ libro.titulo }}</a></td>
+      <td>{{ libro.autor }}</td>
+      <td>{{ libro.isbn }}</td>
+      <td class="numero">{{ libro.ejemplares_disponibles }} / {{ libro.ejemplares_totales }}</td>
+      <td>{% include 'libros/_estado.html' %}</td>
+      {% if user.es_administrador %}
+      <td class="acciones-tabla">
+        <a href="{% url 'libros:editar' libro.pk %}">Editar</a>
+        {% if libro.activo %}<a class="peligro" href="{% url 'libros:baja' libro.pk %}">Baja</a>{% endif %}
+      </td>
+      {% endif %}
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="vacio">No se encontraron libros.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include 'parciales/paginacion.html' %}
+{% endblock %}

@@ -12,7 +12,9 @@
     {% if user.is_authenticated %}
     <nav class="menu">
       {% block menu %}
+      <a href="{% url 'libros:lista' %}">Catálogo</a>
       {% if user.es_administrador %}
+        <a href="{% url 'libros:inventario' %}">Inventario</a>
         <a href="{% url 'usuarios:lista' %}">Usuarios</a>
       {% endif %}
       {% endblock %}

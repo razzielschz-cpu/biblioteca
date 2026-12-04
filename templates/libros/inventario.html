@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<h1>Inventario</h1>
+<p class="subtitulo">Existencias de los libros activos.</p>
+
+<div class="indicadores">
+  <div class="indicador"><div class="indicador__valor">{{ titulos }}</div><div class="indicador__etiqueta">Títulos</div></div>
+  <div class="indicador"><div class="indicador__valor">{{ ejemplares }}</div><div class="indicador__etiqueta">Ejemplares</div></div>
+  <div class="indicador"><div class="indicador__valor">{{ disponibles }}</div><div class="indicador__etiqueta">Disponibles</div></div>
+  <div class="indicador"><div class="indicador__valor">{{ prestados }}</div><div class="indicador__etiqueta">Prestados</div></div>
+  <div class="indicador {% if agotados %}indicador--alerta{% endif %}"><div class="indicador__valor">{{ agotados }}</div><div class="indicador__etiqueta">Títulos sin ejemplares</div></div>
+</div>
+
+<table class="tabla">
+  <thead>
+    <tr><th>Título</th><th>Autor</th><th>ISBN</th><th class="numero">Totales</th><th class="numero">Disponibles</th><th class="numero">Prestados</th><th>Estado</th></tr>
+  </thead>
+  <tbody>
+  {% for libro in libros %}
+    <tr>
+      <td><a href="{% url 'libros:detalle' libro.pk %}">{{ libro.titulo }}</a></td>
+      <td>{{ libro.autor }}</td>
+      <td>{{ libro.isbn }}</td>
+      <td class="numero">{{ libro.ejemplares_totales }}</td>
+      <td class="numero">{{ libro.ejemplares_disponibles }}</td>
+      <td class="numero">{{ libro.ejemplares_prestados }}</td>
+      <td>{% include 'libros/_estado.html' %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="vacio">No hay libros registrados.</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3">Total</td><td class="numero">{{ ejemplares }}</td><td class="numero">{{ disponibles }}</td><td class="numero">{{ prestados }}</td><td></td></tr>
+  </tfoot>
+</table>
+{% endblock %}

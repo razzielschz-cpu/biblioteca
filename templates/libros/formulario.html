@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<section class="caja caja--angosta">
+  <h1>{{ titulo }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'parciales/formulario.html' with form=form %}
+    {% if object %}
+      <p class="ayuda">Actualmente hay {{ object.ejemplares_prestados }} ejemplar(es) prestado(s). Si cambias el total, los disponibles se ajustan solos.</p>
+    {% endif %}
+    <div class="acciones">
+      <button type="submit" class="boton">Guardar</button>
+      <a class="boton boton--secundario" href="{% if object %}{% url 'libros:detalle' object.pk %}{% else %}{% url 'libros:lista' %}{% endif %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
