@@ -4,9 +4,32 @@
 <h1>Hola, {{ user.first_name|default:user.username }}</h1>
 <p class="subtitulo">Bienvenido(a) al Sistema de Gestión de Biblioteca.</p>
 
+{% if user.es_administrador %}
+  <div class="indicadores">
+    <div class="indicador"><div class="indicador__valor">{{ prestamos_activos }}</div><div class="indicador__etiqueta">Préstamos activos</div></div>
+    <a class="indicador {% if prestamos_vencidos %}indicador--alerta{% endif %}" href="{% url 'prestamos:lista' %}?estado=vencidos">
+      <div class="indicador__valor">{{ prestamos_vencidos }}</div><div class="indicador__etiqueta">Préstamos vencidos</div>
+    </a>
+  </div>
+{% else %}
+  <section class="caja">
+    <h2>Mis préstamos activos</h2>
+    {% for p in mis_prestamos %}
+      <p>📖 <strong>{{ p.libro.titulo }}</strong> — devolver antes del {{ p.fecha_limite|date:'d/m/Y' }}
+        {% if p.vencido %}<span class="estado estado--alerta">Vencido</span>{% endif %}</p>
+    {% empty %}
+      <p class="subtitulo">No tienes préstamos activos.</p>
+    {% endfor %}
+  </section>
+{% endif %}
+
 <div class="tarjetas">
   <a class="tarjeta" href="{% url 'libros:lista' %}">
     <h3>Catálogo</h3><p>Buscar libros por título, autor o ISBN.</p>
+  </a>
+  <a class="tarjeta" href="{% url 'prestamos:lista' %}">
+    <h3>{% if user.es_administrador %}Préstamos{% else %}Mis préstamos{% endif %}</h3>
+    <p>{% if user.es_administrador %}Registrar préstamos y devoluciones.{% else %}Tu historial de préstamos y multas.{% endif %}</p>
   </a>
   {% if user.es_administrador %}
     <a class="tarjeta" href="{% url 'libros:inventario' %}">

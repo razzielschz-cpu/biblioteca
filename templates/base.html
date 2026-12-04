@@ -13,6 +13,7 @@
     <nav class="menu">
       {% block menu %}
       <a href="{% url 'libros:lista' %}">Catálogo</a>
+      <a href="{% url 'prestamos:lista' %}">{% if user.es_administrador %}Préstamos{% else %}Mis préstamos{% endif %}</a>
       {% if user.es_administrador %}
         <a href="{% url 'libros:inventario' %}">Inventario</a>
         <a href="{% url 'usuarios:lista' %}">Usuarios</a>

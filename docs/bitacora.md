@@ -71,3 +71,41 @@ Registro de avances y dificultades de cada etapa de la implementación.
 - **Búsqueda e índices:** una búsqueda "contiene" (`LIKE '%texto%'`) no aprovecha
   índices; por eso la búsqueda por ISBN es "empieza con", que sí usa el índice.
 - Django 6 cambió el parámetro de `CheckConstraint` de `check=` a `condition=`.
+
+---
+
+## Etapa 3 — Préstamos y devoluciones
+**Fecha:** 2026-12-04 · **Rama:** `feature/prestamos`
+
+### Avances
+- Modelo `Prestamo` (usuario, libro, fecha de préstamo, fecha límite, fecha de
+  devolución, estado, días de retraso, multa, quién lo registró) con índices
+  compuestos para las consultas frecuentes (préstamos activos de un usuario,
+  préstamos vencidos).
+- Modelo `ConfiguracionBiblioteca` (un solo registro) editable por el
+  administrador: días de préstamo, máximo de préstamos activos y multa por día.
+- `prestamos/services.py` concentra las reglas:
+  - No se presta si no hay ejemplares, si el usuario tiene préstamos vencidos,
+    si llegó al máximo, si el usuario o el libro están inactivos, o si la fecha
+    límite no es posterior a la de préstamo.
+  - El préstamo y la devolución actualizan la disponibilidad del libro dentro de
+    una transacción (`transaction.atomic` + `select_for_update`).
+  - La devolución calcula los días de retraso y la multa.
+- Vistas: lista de préstamos con filtros (activos, vencidos, devueltos), nuevo
+  préstamo, devolución con vista previa de la multa, configuración y "Mis
+  préstamos" para usuarios regulares. La página de inicio muestra un resumen.
+- 26 pruebas nuevas (90 en total), todas pasan.
+
+### Dificultades y soluciones
+- **Probar que la transacción realmente revierte los cambios:** se simuló una
+  falla al guardar el préstamo (con `unittest.mock`) y se comprobó que el libro
+  no quedó con un ejemplar menos.
+- **Préstamos simultáneos:** si dos administradores prestan el último ejemplar al
+  mismo tiempo, ambos podrían ver "1 disponible". Se resolvió bloqueando la fila
+  del libro y del usuario con `select_for_update()` hasta terminar la transacción.
+- **Fechas y zona horaria:** se usa `timezone.localdate()` (fecha de la Ciudad de
+  México) y campos `DateField`, para que un préstamo hecho a las 11 p.m. no quede
+  con la fecha del día siguiente (UTC).
+- **Eliminar usuarios o libros con historial:** las llaves foráneas usan
+  `on_delete=PROTECT`; el servicio de usuarios convierte ese error en un mensaje
+  claro ("desactívalo") y el de libros hace una baja lógica.

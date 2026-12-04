@@ -81,7 +81,8 @@ h2 { font-size: 1.25rem; }
 .tarjeta p { margin: 0; color: var(--texto-suave); font-size: .92rem; }
 
 .indicadores { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; margin: 1rem 0; }
-.indicador { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; }
+.indicador { display: block; color: inherit; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; }
+a.indicador:hover { border-color: var(--acento); text-decoration: none; }
 .indicador__valor { font-size: 1.9rem; font-weight: 700; color: var(--primario); }
 .indicador__etiqueta { color: var(--texto-suave); font-size: .9rem; }
 .indicador--alerta .indicador__valor { color: var(--error); }

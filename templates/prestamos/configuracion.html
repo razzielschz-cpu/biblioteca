@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}Configuración de préstamos{% endblock %}
+{% block contenido %}
+<section class="caja caja--angosta">
+  <h1>Configuración de préstamos</h1>
+  <p class="ayuda">Estos valores se aplican a los préstamos y devoluciones que se registren a partir de ahora.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'parciales/formulario.html' with form=form %}
+    <div class="acciones">
+      <button type="submit" class="boton">Guardar</button>
+      <a class="boton boton--secundario" href="{% url 'prestamos:lista' %}">Volver</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     'core',
     'usuarios',
     'libros',
+    'prestamos',
 ]
 
 MIDDLEWARE = [
@@ -114,7 +115,7 @@ WHITENOISE_USE_FINDERS = True
 # ocultamos ese aviso porque los archivos se sirven desde static/.
 import warnings  # noqa: E402
 
-warnings.filterwarnings('ignore', message='No directory at', module='whitenoise.base')
+warnings.filterwarnings('ignore', message='No directory at', category=UserWarning)
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'

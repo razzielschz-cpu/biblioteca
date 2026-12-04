@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block titulo %}Nuevo préstamo{% endblock %}
+{% block contenido %}
+<section class="caja caja--angosta">
+  <h1>Nuevo préstamo</h1>
+  <p class="ayuda">
+    Reglas: no se presta si no hay ejemplares, si el usuario tiene préstamos vencidos
+    o si ya tiene {{ configuracion.max_prestamos_activos }} préstamo(s) activo(s).
+    Plazo sugerido: {{ configuracion.dias_prestamo }} días.
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'parciales/formulario.html' with form=form %}
+    <div class="acciones">
+      <button type="submit" class="boton">Registrar préstamo</button>
+      <a class="boton boton--secundario" href="{% url 'prestamos:lista' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
