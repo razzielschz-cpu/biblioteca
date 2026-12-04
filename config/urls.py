@@ -9,6 +9,7 @@ urlpatterns = [
     path('libros/', include('libros.urls')),
     path('prestamos/', include('prestamos.urls')),
     path('reportes/', include('reportes.urls')),
+    path('api/', include('api.urls')),
 ]
 
 # Páginas de error personalizadas (se usan cuando DEBUG=False).
