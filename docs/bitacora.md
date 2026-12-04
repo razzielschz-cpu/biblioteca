@@ -184,3 +184,47 @@ Registro de avances y dificultades de cada etapa de la implementación.
   leyó ni se creó el archivo `.env`, así que la conexión real a MariaDB
   (`migrate` y `cargar_ejemplo`) la debe ejecutar el usuario siguiendo el manual de
   instalación.
+
+---
+
+## Etapa 6 — Arranque fácil para revisar el proyecto
+**Fecha:** 2026-12-04 · **Rama:** `feature/arranque-facil`
+
+### Avances
+- Antes de empezar se trajeron los cambios del remoto (un compañero agregó al README
+  una sección de capturas de pantalla).
+- `config/settings.py` ahora tiene dos modos:
+  - **MariaDB:** si el `.env` tiene `DB_NAME` (funciona igual que antes).
+  - **Revisión:** si no hay `.env` o no tiene `DB_NAME`, usa SQLite (`db.sqlite3`,
+    ignorado por git), una clave de desarrollo y `DEBUG=True`, y muestra un aviso en
+    la terminal.
+- `mysqlclient` se movió a `requirements-mariadb.txt`. Así `requirements.txt` se
+  instala en cualquier PC aunque no tenga MariaDB; si alguien configura MariaDB sin
+  el driver, el sistema le dice qué comando ejecutar.
+- README y manual de instalación con un "Inicio rápido para revisar el proyecto" de
+  copiar y pegar en Windows.
+- 3 pruebas nuevas que cargan la configuración en otro proceso y comprueban qué
+  base de datos elige (129 en total).
+- Verificación del caso del profesor: se clonó el repositorio en otra carpeta (sin
+  `.env`), se creó un entorno virtual nuevo y se siguieron los comandos del README:
+  `pip install` no instaló `mysqlclient`, `migrate`, `cargar_ejemplo` y las pruebas
+  funcionaron, y con `runserver` se pudo iniciar sesión y descargar un PDF.
+
+### Dificultades y soluciones
+- **El aviso salía dos veces:** `runserver` carga la configuración en dos procesos
+  (uno vigila cambios en el código y otro atiende). Se usa la variable `RUN_MAIN`,
+  que Django pone solo en el segundo, para imprimirlo una vez.
+- **Las pruebas no deben depender del `.env`:** `settings_test.py` fuerza el modo
+  SQLite (las variables de entorno tienen prioridad sobre el `.env`) y apaga el aviso.
+- **Probar "sin `.env`" sin tocar el `.env` real:** python-decouple busca el `.env`
+  en la carpeta del proyecto, así que la prueba completa se hizo sobre un clon en una
+  carpeta temporal.
+- **Archivo `db.sqlite3-journal`:** durante la verificación se interrumpió un
+  `migrate` y quedó este archivo temporal de SQLite sin ignorar; se agregó
+  `*.sqlite3-journal` al `.gitignore`.
+- **Error en el procedimiento de commit:** la revisión de secretos marcó valores
+  falsos de una prueba (`DB_PASSWORD='x'`), pero por cómo estaba escrito el comando,
+  el commit se ejecutó de todos modos y con un mensaje equivocado. No se había subido
+  nada: se revisó el contenido a mano (sin secretos reales ni `.env`) y se corrigió
+  el mensaje con `git commit --amend`. Desde entonces la revisión y el commit están
+  en un solo script que no permite hacer commit si la revisión falla.

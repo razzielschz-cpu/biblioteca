@@ -13,6 +13,7 @@ __pycache__/
 # Bases de datos locales SQLite (db.sqlite3 del modo revisión y las de prueba)
 db.sqlite3
 *.sqlite3
+*.sqlite3-journal
 
 # Editores y sistema operativo
 .vscode/
