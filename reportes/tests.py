@@ -64,7 +64,7 @@ class ServiciosReporteTests(DatosReporteMixin, TestCase):
         prestamos, devoluciones = reporte.secciones
         self.assertEqual(len(prestamos.filas), 2)
         self.assertEqual(len(devoluciones.filas), 1)
-        self.assertEqual(devoluciones.filas[0][5], 2)        # días de retraso
+        self.assertEqual(devoluciones.filas[0][5], 2)
         self.assertEqual(devoluciones.pie[6], 20.0)          # 2 días x $10
 
     def test_prestamos_vencidos(self):
@@ -165,7 +165,6 @@ class FlujoCompletoTests(TestCase):
         admin = crear_admin()
         libro = crear_libro(titulo='El Principito', ejemplares=1)
 
-        # 1. Una persona se registra sola en el sistema.
         self.client.post(reverse('usuarios:registro'), {
             'username': 'sofia', 'first_name': 'Sofía', 'last_name': 'Ramírez',
             'email': 'sofia@ejemplo.com', 'telefono': '', 'password1': 'Lectora2026x',
@@ -174,7 +173,6 @@ class FlujoCompletoTests(TestCase):
         sofia = admin.__class__.objects.get(username='sofia')
         self.client.post(reverse('usuarios:logout'))
 
-        # 2. El administrador registra el préstamo.
         self.client.force_login(admin)
         self.client.post(reverse('prestamos:crear'), {
             'usuario': sofia.pk, 'libro': libro.pk,
@@ -184,11 +182,9 @@ class FlujoCompletoTests(TestCase):
         libro.refresh_from_db()
         self.assertEqual(libro.estado, 'Prestado')
 
-        # 3. Sofía ve su préstamo en "Mis préstamos".
         self.client.force_login(sofia)
         self.assertContains(self.client.get(reverse('prestamos:lista')), 'El Principito')
 
-        # 4. El administrador registra la devolución.
         self.client.force_login(admin)
         self.client.post(reverse('prestamos:devolver', args=[prestamo.pk]),
                          {'fecha_devolucion': timezone.localdate().isoformat()})
@@ -197,7 +193,6 @@ class FlujoCompletoTests(TestCase):
         self.assertEqual(prestamo.estado, Prestamo.Estado.DEVUELTO)
         self.assertEqual(libro.estado, 'Disponible')
 
-        # 5. El reporte de historial (Excel) contiene el préstamo de Sofía.
         respuesta = self.client.get(reverse('reportes:descargar', args=['historial', 'excel']),
                                     {'usuario': sofia.pk})
         textos = textos_excel(respuesta.content)

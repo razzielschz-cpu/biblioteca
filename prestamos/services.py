@@ -28,7 +28,6 @@ class PrestamoError(Exception):
     """Una regla de préstamo/devolución no se cumple."""
 
 
-# --- Cálculos puros (fáciles de probar) -------------------------------------------------
 def calcular_dias_retraso(fecha_limite, fecha_devolucion):
     """Días entre la fecha límite y la devolución; 0 si se devolvió a tiempo."""
     return max(0, (fecha_devolucion - fecha_limite).days)
@@ -44,7 +43,6 @@ def fecha_limite_sugerida(fecha_prestamo=None, configuracion=None):
     return fecha_prestamo + timedelta(days=configuracion.dias_prestamo)
 
 
-# --- Reglas -----------------------------------------------------------------------------------
 def validar_reglas_prestamo(usuario, libro, fecha_prestamo, fecha_limite, configuracion):
     """Lanza PrestamoError con el motivo si alguna regla no se cumple."""
     if not usuario.is_active:
@@ -69,7 +67,6 @@ def validar_reglas_prestamo(usuario, libro, fecha_prestamo, fecha_limite, config
         raise PrestamoError('La fecha límite debe ser posterior a la fecha del préstamo.')
 
 
-# --- Operaciones -----------------------------------------------------------------------------
 @transaction.atomic
 def registrar_prestamo(usuario, libro, *, fecha_limite=None, registrado_por=None, fecha_prestamo=None):
     """
@@ -132,7 +129,6 @@ def registrar_devolucion(prestamo, *, fecha_devolucion=None):
     return prestamo
 
 
-# --- Consultas ------------------------------------------------------------------------------
 FILTROS_ESTADO = {
     'activos': 'Activos',
     'vencidos': 'Vencidos',

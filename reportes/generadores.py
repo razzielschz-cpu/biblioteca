@@ -1,11 +1,4 @@
-"""
-Generadores de archivos: convierten un `Reporte` en PDF (reportlab) o Excel (openpyxl).
-
-Todos tienen la misma "forma" (método generar y atributos de tipo de archivo),
-así las vistas pueden usar cualquiera sin saber cuál es (principio de
-sustitución de Liskov). Para agregar un formato nuevo basta con crear otra
-clase y registrarla en GENERADORES.
-"""
+"""Generadores PDF/Excel intercambiables; un formato nuevo es otra clase registrada en GENERADORES."""
 import re
 from abc import ABC, abstractmethod
 from io import BytesIO

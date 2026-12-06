@@ -12,8 +12,7 @@ from . import services
 from .forms import HistorialUsuarioForm, RangoFechasForm, RangoFechasOpcionalForm, SinFiltrosForm
 from .generadores import GENERADORES
 
-# Registro de reportes: tipo -> (formulario de filtros, función que arma el reporte).
-# Para agregar un reporte nuevo basta con agregar una línea aquí.
+# tipo -> (formulario de filtros, función del reporte); un reporte nuevo es una línea más.
 REPORTES = {
     'mas-prestados': (RangoFechasOpcionalForm,
                       lambda d: services.libros_mas_prestados(d.get('desde'), d.get('hasta'))),

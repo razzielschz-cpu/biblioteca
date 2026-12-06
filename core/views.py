@@ -23,10 +23,6 @@ class InicioView(LoginRequiredMixin, TemplateView):
         return contexto
 
 
-# --- Páginas de error ----------------------------------------------------------------
-# Django las usa automáticamente cuando DEBUG=False (ver handler403/404/500
-# en config/urls.py).
-
 def error_403(request, exception=None):
     return render(request, 'errores/403.html', status=403)
 

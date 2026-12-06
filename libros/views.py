@@ -74,7 +74,6 @@ class LibroEditarView(AdministradorRequeridoMixin, UpdateView):
 
 
 class LibroBajaView(AdministradorRequeridoMixin, DetailView):
-    """GET: pide confirmación. POST: da de baja el libro."""
     model = Libro
     template_name = 'libros/confirmar_baja.html'
     context_object_name = 'libro'

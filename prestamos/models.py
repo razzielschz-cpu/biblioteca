@@ -11,9 +11,7 @@ from libros.models import Libro
 
 
 class ConfiguracionBiblioteca(models.Model):
-    """
-    Parámetros configurables por el administrador (solo existe un registro).
-    """
+    """Parámetros configurables por el administrador (registro único)."""
     dias_prestamo = models.PositiveSmallIntegerField(
         'días de préstamo', default=14, validators=[MinValueValidator(1), MaxValueValidator(90)],
         help_text='Días que se sugieren como plazo al registrar un préstamo.',

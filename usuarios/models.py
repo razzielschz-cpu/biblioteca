@@ -5,10 +5,7 @@ from django.db import models
 
 
 class Usuario(AbstractUser):
-    """
-    Extiende el usuario de Django para agregar el rol, correo único y teléfono.
-    Hereda: username, first_name, last_name, password, is_active, etc.
-    """
+    """Usuario de Django con rol, correo único y teléfono."""
 
     class Rol(models.TextChoices):
         ADMINISTRADOR = 'admin', 'Administrador'

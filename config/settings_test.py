@@ -1,18 +1,9 @@
-"""
-Configuración para correr las pruebas automatizadas SIN tocar MariaDB.
-
-Usa SQLite (viene con Python), así las pruebas funcionan aunque no exista
-el archivo .env y sin pedir permisos extra al usuario de MariaDB.
-
-Uso:  python manage.py test --settings=config.settings_test
-"""
+"""Pruebas con SQLite, sin .env ni MariaDB: python manage.py test --settings=config.settings_test"""
 import os
 
-# Forzamos el modo SQLite de settings.py aunque el .env tenga datos de MariaDB
-# (las variables de entorno tienen prioridad sobre el .env). Así las pruebas no
-# necesitan el driver mysqlclient ni un servidor MariaDB.
+# Las variables de entorno tienen prioridad sobre el .env: fuerzan el modo SQLite.
 os.environ['DB_NAME'] = ''
-os.environ['BIBLIOTECA_SIN_AVISO'] = '1'  # no imprimir el aviso del modo revisión
+os.environ['BIBLIOTECA_SIN_AVISO'] = '1'
 # Clave falsa solo para pruebas (no es un secreto real).
 os.environ.setdefault('SECRET_KEY', 'clave-solo-para-pruebas-no-usar-en-produccion')
 
@@ -21,8 +12,7 @@ from .settings import *  # noqa: E402,F403
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        # Al correr "test" Django usa una base en memoria; este archivo solo
-        # se usa si corres el servidor con esta configuración.
+        # "test" usa una base en memoria; este archivo solo se usa con runserver.
         'NAME': os.environ.get('SQLITE_PATH', str(BASE_DIR / 'db_pruebas.sqlite3')),  # noqa: F405
     }
 }

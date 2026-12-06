@@ -12,7 +12,6 @@ urlpatterns = [
     path('api/', include('api.urls')),
 ]
 
-# Páginas de error personalizadas (se usan cuando DEBUG=False).
 handler403 = 'core.views.error_403'
 handler404 = 'core.views.error_404'
 handler500 = 'core.views.error_500'

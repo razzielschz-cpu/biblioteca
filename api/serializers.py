@@ -1,7 +1,4 @@
-"""
-Serializadores: convierten modelos a JSON y validan el JSON recibido.
-La lógica de negocio NO está aquí: se llama a los mismos services que usa la web.
-"""
+"""Serializadores de la API; las reglas de negocio se delegan a los mismos services que la web."""
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
