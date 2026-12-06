@@ -1,18 +1,11 @@
 /*
- * Validaciones en el navegador (frontend).
- * Sirven para avisar rápido al usuario, pero NO reemplazan las del servidor:
- * Django vuelve a validar todo antes de guardar.
- *
- * Se activan con atributos en los campos:
- *   data-validar="isbn"        -> ISBN-10 / ISBN-13 con dígito verificador
- *   data-validar="contrasena"  -> contraseña segura (8+, mayúscula, minúscula, número)
- *   data-igual-a="id_campo"    -> debe ser igual a otro campo (confirmar contraseña)
- *   data-confirmar="mensaje"   -> (en <form>) pide confirmación antes de enviar
+ * Solo avisan rápido: Django vuelve a validar todo en el servidor.
+ * Atributos: data-validar="isbn|contrasena", data-igual-a="id_campo", data-confirmar="mensaje" (en <form>).
  */
 (function () {
   'use strict';
 
-  // --- ISBN (misma lógica que libros/validators.py) ---
+  // ISBN: misma lógica que libros/validators.py.
   function isbn10Valido(c) {
     if (!/^[0-9]{9}[0-9X]$/.test(c)) return false;
     var suma = 0;

@@ -21,7 +21,7 @@ class Seccion:
     titulo: str
     encabezados: list
     filas: list
-    pie: list | None = None  # fila de totales (opcional)
+    pie: list | None = None
 
 
 @dataclass
@@ -55,7 +55,6 @@ def _filas_prestamos(prestamos, con_usuario=True, con_devolucion=True):
     return filas
 
 
-# --- Reportes ---------------------------------------------------------------------------------
 def libros_mas_prestados(desde=None, hasta=None, limite=10):
     filtro = Q()
     if desde:
@@ -131,7 +130,6 @@ def historial_usuario(usuario):
     )
 
 
-# --- Estadísticas (página web) --------------------------------------------------------------
 def _inicio_de_mes(fecha, meses_atras):
     anio, mes = fecha.year, fecha.month - meses_atras
     while mes <= 0:

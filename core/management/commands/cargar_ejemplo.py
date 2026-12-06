@@ -1,11 +1,4 @@
-"""
-Carga datos de ejemplo: usuarios, libros y préstamos.
-
-Uso:  python manage.py cargar_ejemplo
-
-Se puede correr varias veces: lo que ya existe no se duplica.
-Las contraseñas son SOLO de demostración; cámbialas si usas el sistema en serio.
-"""
+"""Datos de ejemplo sin duplicar si se corre varias veces; las contraseñas son solo de demostración."""
 from datetime import timedelta
 
 from django.core.management.base import BaseCommand

@@ -1,19 +1,4 @@
-"""
-Configuración principal del Sistema de Gestión de Biblioteca.
-
-Los datos sensibles (clave secreta y conexión a la base de datos) NO se
-escriben aquí: se leen del archivo .env con python-decouple.
-Revisa .env.example para saber qué variables existen.
-
-Hay dos modos de funcionamiento:
-
-- Modo MariaDB (normal): el .env tiene DB_NAME. Se usa MariaDB y la
-  SECRET_KEY del .env es obligatoria.
-- Modo revisión (arranque fácil): no hay .env o no tiene DB_NAME. Se usa
-  SQLite (archivo db.sqlite3, ignorado por git), una clave de desarrollo y
-  DEBUG=True, y se muestra un aviso en la terminal. Sirve para que alguien
-  clone el repositorio y lo pruebe sin instalar MariaDB.
-"""
+"""Configuración: con DB_NAME en el .env usa MariaDB; sin él, modo revisión con SQLite."""
 import os
 import sys
 from pathlib import Path
@@ -23,15 +8,12 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# --- ¿MariaDB o SQLite? ------------------------------------------------------------
 DB_NAME = config('DB_NAME', default='').strip()
 USAR_SQLITE = not DB_NAME
 
-# Clave SOLO para el modo revisión. No es secreta a propósito: nunca se usa
-# con MariaDB, porque en ese modo la SECRET_KEY del .env es obligatoria.
+# No es secreta a propósito: solo se usa en modo revisión; con MariaDB la SECRET_KEY del .env es obligatoria.
 CLAVE_DESARROLLO = 'clave-de-desarrollo-solo-para-revisar-el-proyecto-no-usar-en-produccion'
 
-# --- Seguridad --------------------------------------------------------------
 if USAR_SQLITE:
     SECRET_KEY = config('SECRET_KEY', default=CLAVE_DESARROLLO)
     DEBUG = config('DEBUG', default=True, cast=bool)
@@ -40,7 +22,6 @@ else:
     DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv())
 
-# --- Aplicaciones -------------------------------------------------------------
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -48,10 +29,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # API REST
     'rest_framework',
     'rest_framework.authtoken',
-    # Aplicaciones del proyecto
     'core',
     'usuarios',
     'libros',
@@ -65,7 +44,7 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',  # Protección CSRF
+    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -90,7 +69,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# --- Base de datos ----------------------------------------------------------------------
 if USAR_SQLITE:
     DATABASES = {
         'default': {
@@ -98,9 +76,7 @@ if USAR_SQLITE:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
-    # Aviso en la terminal. Con "runserver" Django carga esta configuración en dos
-    # procesos; RUN_MAIN evita que el aviso salga repetido. settings_test.py
-    # define BIBLIOTECA_SIN_AVISO para que no ensucie la salida de las pruebas.
+    # RUN_MAIN evita el aviso doble de runserver; las pruebas lo apagan con BIBLIOTECA_SIN_AVISO.
     if os.environ.get('RUN_MAIN') != 'true' and not os.environ.get('BIBLIOTECA_SIN_AVISO'):
         print(
             '\n' + '=' * 72 + '\n'
@@ -113,8 +89,7 @@ if USAR_SQLITE:
             file=sys.stderr,
         )
 else:
-    # El driver de MariaDB es opcional (requirements-mariadb.txt) para que el
-    # proyecto se pueda instalar en una PC sin MariaDB. Si falta, lo explicamos.
+    # mysqlclient es opcional (requirements-mariadb.txt) para instalar sin MariaDB.
     try:
         import MySQLdb  # noqa: F401  (paquete mysqlclient)
     except ImportError as error:
@@ -139,7 +114,6 @@ else:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# --- Usuarios y contraseñas ---------------------------------------------------------
 AUTH_USER_MODEL = 'usuarios.Usuario'
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -150,7 +124,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
-    # Validador propio: exige mayúscula, minúscula y número.
     {'NAME': 'usuarios.validators.ComplejidadContrasenaValidator'},
 ]
 
@@ -158,21 +131,17 @@ LOGIN_URL = 'usuarios:login'
 LOGIN_REDIRECT_URL = 'core:inicio'
 LOGOUT_REDIRECT_URL = 'usuarios:login'
 
-# --- Idioma y zona horaria ------------------------------------------------------------
 LANGUAGE_CODE = 'es-mx'
 TIME_ZONE = 'America/Mexico_City'
 USE_I18N = True
 USE_TZ = True
 
-# --- Archivos estáticos (CSS, JavaScript) -------------------------------------------
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-# Permite que whitenoise sirva los estáticos aunque DEBUG=False (útil para
-# ver las páginas de error 404/500 con estilos en tu computadora).
+# Sirve los estáticos con DEBUG=False para ver las páginas de error con estilos en local.
 WHITENOISE_USE_FINDERS = True
-# En desarrollo la carpeta staticfiles/ no existe hasta correr "collectstatic";
-# ocultamos ese aviso porque los archivos se sirven desde static/.
+# Sin collectstatic no existe staticfiles/; se oculta el aviso porque se sirve desde static/.
 import warnings  # noqa: E402
 
 warnings.filterwarnings('ignore', message='No directory at', category=UserWarning)
@@ -180,15 +149,12 @@ warnings.filterwarnings('ignore', message='No directory at', category=UserWarnin
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# --- Mensajes (alertas de éxito/error en pantalla) ----------------------------------
 from django.contrib.messages import constants as mensajes  # noqa: E402
 
 MESSAGE_TAGS = {mensajes.ERROR: 'error'}
 
-# --- API REST (Django REST Framework) ----------------------------------------------------
 REST_FRAMEWORK = {
-    # Token primero: así una petición sin credenciales recibe 401 (no autenticado).
-    # La sesión permite usar la API navegable estando logueado en la web (con CSRF).
+    # Token primero para que una petición sin credenciales reciba 401 y no 403.
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
@@ -198,13 +164,11 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 20,
 }
 
-# --- Cabeceras de seguridad ------------------------------------------------------------
 SESSION_COOKIE_HTTPONLY = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 
-# --- Registro de errores (se muestran en la consola) -------------------------------
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

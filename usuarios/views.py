@@ -15,7 +15,6 @@ from .forms import RegistroForm, UsuarioCreacionAdminForm, UsuarioEdicionForm
 from .models import Usuario
 
 
-# --- Sesión ----------------------------------------------------------------------------
 class IniciarSesionView(auth_views.LoginView):
     template_name = 'usuarios/login.html'
     redirect_authenticated_user = True
@@ -49,7 +48,6 @@ class RegistroView(CreateView):
         return respuesta
 
 
-# --- Administración de usuarios (solo administrador) ---------------------------------------
 class UsuarioListaView(AdministradorRequeridoMixin, ListView):
     template_name = 'usuarios/lista.html'
     context_object_name = 'usuarios'

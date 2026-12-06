@@ -1,11 +1,4 @@
-"""
-Vistas de la API REST.
-
-    /api/libros/          CRUD de libros (lectura: cualquier usuario; escritura: admin)
-    /api/prestamos/       consultar y registrar préstamos
-    /api/devoluciones/    consultar y registrar devoluciones
-    /api/token/           obtener un token de autenticación
-"""
+"""API REST: libros (escritura solo admin), préstamos, devoluciones y token."""
 from rest_framework import mixins, status, viewsets
 from rest_framework.exceptions import APIException
 from rest_framework.permissions import IsAuthenticated
@@ -57,7 +50,7 @@ class LibroViewSet(viewsets.ModelViewSet):
 
 class PrestamosBaseViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                            viewsets.GenericViewSet):
-    """Lectura común: el admin ve todo, el usuario regular solo lo suyo (DRY)."""
+    """El admin ve todos los préstamos; el usuario regular, solo los suyos."""
     serializer_class = PrestamoSerializer
     estado_fijo = ''
 

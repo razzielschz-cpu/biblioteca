@@ -1,16 +1,4 @@
-"""
-Validación de ISBN-10 e ISBN-13 con dígito verificador.
-
-ISBN-10: 9 dígitos + 1 verificador (0-9 o X, que vale 10).
-    Se multiplica cada dígito por un peso de 10 a 1 y la suma debe ser
-    múltiplo de 11.
-    Ej. 0-306-40615-2 -> 0*10 + 3*9 + 0*8 + 6*7 + 4*6 + 0*5 + 6*4 + 1*3 + 5*2 + 2*1 = 132 = 11*12 ✓
-
-ISBN-13: 13 dígitos que empiezan con 978 o 979.
-    Los dígitos se multiplican alternando pesos 1 y 3; la suma debe ser
-    múltiplo de 10.
-    Ej. 978-0-306-40615-7 -> suma = 100 ✓
-"""
+"""ISBN-10: pesos 10 a 1 (X vale 10), suma múltiplo de 11. ISBN-13: prefijo 978/979, pesos 1 y 3, suma múltiplo de 10."""
 import re
 
 from django.core.exceptions import ValidationError
@@ -38,7 +26,6 @@ def es_isbn13_valido(isbn):
 
 
 def validar_isbn(valor):
-    """Validador de Django: lanza ValidationError con un mensaje claro."""
     isbn = normalizar_isbn(valor)
     if len(isbn) == 10:
         if not re.fullmatch(r'[0-9]{9}[0-9X]', isbn):

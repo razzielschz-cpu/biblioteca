@@ -1,4 +1,3 @@
-/* Estilos generales del Sistema de Biblioteca */
 :root {
   --primario: #1f4e79;
   --primario-oscuro: #163a5a;
@@ -35,7 +34,6 @@ a:hover { text-decoration: underline; }
 h1 { margin: 0 0 .5rem; font-size: 1.7rem; }
 h2 { font-size: 1.25rem; }
 
-/* --- Barra superior --- */
 .barra {
   display: flex;
   align-items: center;
@@ -57,7 +55,6 @@ h2 { font-size: 1.25rem; }
 .subtitulo { color: var(--texto-suave); margin-top: 0; }
 .centro { text-align: center; }
 
-/* --- Cajas y tarjetas --- */
 .caja {
   background: var(--superficie);
   border: 1px solid var(--borde);
@@ -87,7 +84,6 @@ a.indicador:hover { border-color: var(--acento); text-decoration: none; }
 .indicador__etiqueta { color: var(--texto-suave); font-size: .9rem; }
 .indicador--alerta .indicador__valor { color: var(--error); }
 
-/* --- Formularios --- */
 .campo { margin-bottom: 1rem; }
 .campo label { display: block; font-weight: 600; margin-bottom: .3rem; }
 .campo input:not([type=checkbox]):not([type=radio]), .campo select, .campo textarea,
@@ -114,7 +110,6 @@ a.indicador:hover { border-color: var(--acento); text-decoration: none; }
 .acciones { display: flex; gap: .6rem; margin-top: 1rem; flex-wrap: wrap; }
 .encabezado { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 
-/* --- Botones --- */
 .boton {
   display: inline-block;
   padding: .55rem 1.1rem;
@@ -137,7 +132,6 @@ a.indicador:hover { border-color: var(--acento); text-decoration: none; }
 .en-linea { display: inline; }
 .peligro { color: var(--error); }
 
-/* --- Tablas --- */
 .tabla { width: 100%; border-collapse: collapse; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
 .tabla th, .tabla td { padding: .6rem .75rem; text-align: left; border-bottom: 1px solid var(--borde); vertical-align: top; }
 .tabla th { background: #eef2f6; font-size: .88rem; text-transform: uppercase; letter-spacing: .02em; color: var(--texto-suave); }
@@ -148,7 +142,6 @@ a.indicador:hover { border-color: var(--acento); text-decoration: none; }
 .acciones-tabla > * { margin-right: .6rem; }
 .vacio { text-align: center; color: var(--texto-suave); padding: 1.5rem; }
 
-/* --- Estados --- */
 .estado { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .82rem; font-weight: 600; }
 .estado--ok { background: var(--exito-fondo); color: var(--exito); }
 .estado--inactivo { background: #eceff3; color: var(--texto-suave); }
@@ -157,7 +150,6 @@ a.indicador:hover { border-color: var(--acento); text-decoration: none; }
 .etiqueta { background: rgba(255,255,255,.2); border-radius: 4px; padding: 0 .4rem; margin-left: .3rem; }
 .etiqueta--admin { background: #f0b429; color: #3b2a00; }
 
-/* --- Alertas --- */
 .mensajes { margin-bottom: 1rem; }
 .alerta { padding: .75rem 1rem; border-radius: 6px; margin-bottom: .5rem; border: 1px solid transparent; }
 .alerta p { margin: 0; }
@@ -166,19 +158,16 @@ a.indicador:hover { border-color: var(--acento); text-decoration: none; }
 .alerta--warning { background: var(--aviso-fondo); color: var(--aviso); border-color: #f1dc9c; }
 .alerta--info { background: #e8f1fb; color: var(--primario); border-color: #c4dbf3; }
 
-/* --- Páginas de error --- */
 .error-pagina { text-align: center; padding: 3rem 1rem; }
 .error-pagina h1 { font-size: 5rem; color: var(--primario); margin: 0; }
 
-/* --- Paginación --- */
 .paginacion { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1rem; }
 
-/* --- Detalle (lista de definición) --- */
 .detalle { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.2rem; }
 .detalle dt { font-weight: 600; color: var(--texto-suave); }
 .detalle dd { margin: 0; }
 
-/* --- Reportes y gráficas (barras de una sola serie hechas con CSS) --- */
+/* Gráficas: barras de una sola serie hechas solo con CSS. */
 .reportes { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 0 1.2rem; }
 .reportes .caja { margin-bottom: 1.2rem; }
 .reportes h2 { margin-top: 0; }

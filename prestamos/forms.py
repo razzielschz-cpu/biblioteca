@@ -12,7 +12,6 @@ from .services import FILTROS_ESTADO, fecha_limite_sugerida
 
 
 class CampoFecha(forms.DateInput):
-    """Selector de fecha nativo del navegador (formato AAAA-MM-DD)."""
     input_type = 'date'
 
     def __init__(self, attrs=None):

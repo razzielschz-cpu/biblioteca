@@ -54,10 +54,7 @@ class CargarEjemploTests(TestCase):
 
 
 class ModoConfiguracionTests(SimpleTestCase):
-    """
-    Carga config/settings.py en otro proceso de Python con distintas variables de
-    entorno, para comprobar qué base de datos elige.
-    """
+    """Carga settings.py en otro proceso con distintas variables para ver qué base elige."""
 
     CODIGO = (
         'import django; django.setup(); from django.conf import settings; '
@@ -92,8 +89,7 @@ class ModoConfiguracionTests(SimpleTestCase):
         self.assertNotIn('AVISO', resultado.stderr)
 
     def test_modo_mariadb_sin_driver_explica_que_instalar(self):
-        # sys.modules['MySQLdb'] = None hace que "import MySQLdb" falle, como en
-        # una PC donde no se instaló mysqlclient.
+        # Simula una PC sin mysqlclient: con None en sys.modules el import falla.
         codigo = "import sys; sys.modules['MySQLdb'] = None; " + self.CODIGO
         resultado = self.ejecutar(codigo, DB_NAME='biblioteca', DB_USER='usuario',
                                   DB_PASSWORD='x', SECRET_KEY='clave-falsa-para-la-prueba')
